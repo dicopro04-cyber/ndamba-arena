@@ -33,10 +33,12 @@ body:has(#fifa:target) #home, body:has(#quiz:target) #home, body:has(#avion:targ
 #quizRes,#fifaRes{font-size:17px;line-height:1.4;background:#111;padding:12px;border-radius:10px;min-height:20px}
 .timer{text-align:center;font-size:32px;font-weight:bold;background:#111;padding:8px;border-radius:12px;margin:8px 0}
 .timer.rouge{background:#EF4444}
+#debug{color:#FFEB3B;font-size:13px;padding:10px;text-align:center}
 </style>
 </head>
 <body>
 <div class="top"><h1>NDAMBA ARENA 🇨🇲</h1><p>Welcome back, Alex!</p></div>
+<div id="debug">Si tu vois ce texte, le site a démarré.</div>
 
 <div id="home" class="page">
 <div class="card balance">YOUR BALANCE<br><b><span id="pts">12450</span> pts</b><br>Gratuit - +320 pts aujourd'hui</div>
@@ -46,9 +48,9 @@ body:has(#fifa:target) #home, body:has(#quiz:target) #home, body:has(#avion:targ
 <div class="game"><b>Avion Game</b><br>Traverse les montagnes<br><a class="btn" href="#avion">▶ Play Avion</a></div>
 </div>
 
-<div id="fifa" class="page card"><h2>FIFA Duel - 200 Duels</h2><p id="fifaQ"></p><div id="fifaTimer" class="timer">⏱️ 7s</div><h3 id="fifaMatch" style="text-align:center"></h3><div id="fifaBtns"></div><p id="fifaRes">Tu as 7 secondes pour choisir.</p><button class="btn-suivant" onclick="goNextFifa()">Match Suivant ➡️</button><a class="btn-retour" href="#home">⬅ Retour</a></div>
+<div id="fifa" class="page card"><h2>FIFA Duel - 200 Duels</h2><p id="fifaQ">Chargement...</p><div id="fifaTimer" class="timer">⏱️ 7s</div><h3 id="fifaMatch" style="text-align:center"></h3><div id="fifaBtns"></div><p id="fifaRes">Tu as 7 secondes pour choisir.</p><button class="btn-suivant" onclick="goNextFifa()">Match Suivant ➡️</button><a class="btn-retour" href="#home">⬅ Retour</a></div>
 
-<div id="quiz" class="page card"><h2>Quiz Foot - 200 Questions</h2><p id="quizCount"></p><div id="quizTimer" class="timer">⏱️ 7s</div><h3 id="quizQ"></h3><div id="quizBtns"></div><p id="quizRes">Tu as 7 secondes pour répondre.</p><button class="btn-suivant" onclick="goNextQuiz()">Question Suivante ➡️</button><a class="btn-retour" href="#home">⬅ Retour</a></div>
+<div id="quiz" class="page card"><h2>Quiz Foot - 200 Questions</h2><p id="quizCount">Chargement...</p><div id="quizTimer" class="timer">⏱️ 7s</div><h3 id="quizQ">Chargement de la question...</h3><div id="quizBtns"></div><p id="quizRes">Tu as 7 secondes pour répondre.</p><button class="btn-suivant" onclick="goNextQuiz()">Question Suivante ➡️</button><a class="btn-retour" href="#home">⬅ Retour</a></div>
 
 <div id="avion" class="page card"><h2>Avion Game - Traverse les Montagnes</h2><p>Encaisse avant le CRASH !</p>
 <div id="ciel"><div id="nuages">☁️ &nbsp; ☁️ &nbsp; ☁️</div><div id="avionPlane">✈️</div><div id="montagnes">🏔️⛰️🏔️⛰️🏔️⛰️🏔️</div></div>
@@ -62,34 +64,41 @@ body:has(#fifa:target) #home, body:has(#quiz:target) #home, body:has(#avion:targ
 <div class="nav"><a href="#home">🏠<br>Home</a><a href="#tournaments">🏆<br>Tournaments</a><a href="#leaderboard">📊<br>Leaderboard</a><a href="#profile">👤<br>Profile</a></div>
 
 <script>
+// Si il y a une erreur, on l'affiche au lieu de rester comme une photo
+window.onerror = function(msg){ var d=document.getElementById('debug'); if(d) d.innerText='ERREUR: '+msg; };
+
 var pts=12450, mult=1, playing=false, timer=null;
 function updatePts(){ var e=document.getElementById('pts'); if(e) e.innerText=pts; }
 function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+function safe(id, txt){ var e=document.getElementById(id); if(e) e.innerText=txt; }
 
-// TIMER 7 SECONDES
 var quizTimerId=null, fifaTimerId=null;
 function startQuizTimer(currentQ){
-  clearInterval(quizTimerId);
-  var temps=7; var el=document.getElementById('quizTimer'); el.className='timer'; el.innerText='⏱️ '+temps+'s';
-  quizTimerId=setInterval(function(){
-    temps--; if(temps<=3) el.className='timer rouge'; el.innerText='⏱️ '+temps+'s';
-    if(temps<=0){ clearInterval(quizTimerId); tempsEcouleQuiz(currentQ); }
-  },1000);
+  try{
+    clearInterval(quizTimerId);
+    var temps=7; var el=document.getElementById('quizTimer'); if(!el) return; el.className='timer'; el.innerText='⏱️ '+temps+'s';
+    quizTimerId=setInterval(function(){
+      temps--; if(temps<=3) el.className='timer rouge'; el.innerText='⏱️ '+temps+'s';
+      if(temps<=0){ clearInterval(quizTimerId); tempsEcouleQuiz(currentQ); }
+    },1000);
+  }catch(e){}
 }
 function startFifaTimer(currentDuel){
-  clearInterval(fifaTimerId);
-  var temps=7; var el=document.getElementById('fifaTimer'); el.className='timer'; el.innerText='⏱️ '+temps+'s';
-  fifaTimerId=setInterval(function(){
-    temps--; if(temps<=3) el.className='timer rouge'; el.innerText='⏱️ '+temps+'s';
-    if(temps<=0){ clearInterval(fifaTimerId); tempsEcouleFifa(currentDuel); }
-  },1000);
+  try{
+    clearInterval(fifaTimerId);
+    var temps=7; var el=document.getElementById('fifaTimer'); if(!el) return; el.className='timer'; el.innerText='⏱️ '+temps+'s';
+    fifaTimerId=setInterval(function(){
+      temps--; if(temps<=3) el.className='timer rouge'; el.innerText='⏱️ '+temps+'s';
+      if(temps<=0){ clearInterval(fifaTimerId); tempsEcouleFifa(currentDuel); }
+    },1000);
+  }catch(e){}
 }
 function tempsEcouleQuiz(q){
   if(quizBloque) return; quizBloque=true; quizDejaJoue=true;
   var btns=document.getElementById('quizBtns').children;
   for(var i=0;i<btns.length;i++){ var txt=btns[i].innerText; if(i==q.a){ btns[i].className='btn-bon'; btns[i].innerText='✅ '+txt; } }
-  document.getElementById('quizTimer').innerText='⏰ TEMPS ECOULE !';
-  document.getElementById('quizRes').innerText='⏰ Temps écoulé ! 7 secondes finies. La bonne réponse est en vert ✅ : '+q.o[q.a]+'. Prends ton temps pour lire, puis appuie sur Question Suivante.';
+  safe('quizTimer','⏰ TEMPS ECOULE !');
+  safe('quizRes','⏰ Temps écoulé ! 7 secondes finies. La bonne réponse est en vert ✅ : '+q.o[q.a]+'. Prends ton temps pour lire, puis appuie sur Question Suivante.');
 }
 function tempsEcouleFifa(duel){
   if(fifaBloque) return; fifaBloque=true; fifaDejaJoue=true;
@@ -97,19 +106,18 @@ function tempsEcouleFifa(duel){
   var gagnant=-1; if(s1>s2) gagnant=0; if(s2>s1) gagnant=1;
   var btns=document.getElementById('fifaBtns').children;
   for(var i=0;i<btns.length;i++){ var txt=btns[i].innerText; if(i==gagnant){ btns[i].className='btn-bon'; btns[i].innerText='✅ '+txt; } }
-  document.getElementById('fifaTimer').innerText='⏰ TEMPS ECOULE !';
-  document.getElementById('fifaRes').innerText='⏰ Temps écoulé ! 7 secondes finies. Résultat : '+duel[0]+' '+s1+' - '+s2+' '+duel[1]+'. Le gagnant a ✅. Lis, puis appuie sur Match Suivant.';
+  safe('fifaTimer','⏰ TEMPS ECOULE !');
+  safe('fifaRes','⏰ Temps écoulé ! Résultat : '+duel[0]+' '+s1+' - '+s2+' '+duel[1]+'. Le gagnant a ✅. Lis, puis appuie sur Match Suivant.');
 }
 
-// FIFA 200 - 7 SECONDES
 var equipes=["Lions Indomptables","Coton Sport","Canon Yaounde","Union Douala","Bamboutos","Colombe Dja","Panthere Nde","Real Madrid","FC Barcelone","PSG","Man City","Liverpool","Bayern","Arsenal","Chelsea","Juventus","AC Milan","Al Ahly","TP Mazembe","Raja","Senegal","Maroc","Nigeria","Ghana","Cote dIvoire","Mali","Algerie","Egypte","Tunisie","France","Argentine","Bresil","Portugal","Angleterre"];
 var fifaDuels=[]; (function(){ var c=[]; for(var i=0;i<equipes.length;i++){ for(var j=i+1;j<equipes.length;j++){ c.push([equipes[i],equipes[j]]); } } shuffle(c); fifaDuels=c.slice(0,200); })();
 var fifaOrder=[]; var fifaIdx=0; var fifaBloque=false; var fifaDejaJoue=false;
 function resetFifa(){ fifaOrder=[]; for(var i=0;i<200;i++) fifaOrder.push(i); shuffle(fifaOrder); fifaIdx=0; } resetFifa();
-function newFifa(){ fifaBloque=false; fifaDejaJoue=false; if(fifaIdx>=200) resetFifa(); var duel=fifaDuels[fifaOrder[fifaIdx]]; document.getElementById('fifaQ').innerText='Duel '+(fifaIdx+1)+' / 200 - Aleatoire'; document.getElementById('fifaMatch').innerText=duel[0]+'  VS  '+duel[1]; document.getElementById('fifaRes').innerText='Tu as 7 secondes pour choisir. Vite !'; var box=document.getElementById('fifaBtns'); box.innerHTML=''; duel.forEach(function(eq,idx){ var bt=document.createElement('button'); bt.className='btn-y'; bt.innerText=eq; bt.onclick=function(){ jouerFifa(idx, duel); }; box.appendChild(bt); }); startFifaTimer(duel); }
-function goNextFifa(){ if(!fifaDejaJoue){ document.getElementById('fifaRes').innerText='Choisis d abord ton equipe ou attends les 7 secondes, puis passe au suivant.'; return; } clearInterval(fifaTimerId); fifaIdx++; newFifa(); }
+function newFifa(){ fifaBloque=false; fifaDejaJoue=false; if(fifaIdx>=200) resetFifa(); var duel=fifaDuels[fifaOrder[fifaIdx]]; safe('fifaQ','Duel '+(fifaIdx+1)+' / 200 - Aleatoire'); safe('fifaMatch',duel[0]+'  VS  '+duel[1]); safe('fifaRes','Tu as 7 secondes pour choisir. Vite !'); var box=document.getElementById('fifaBtns'); if(!box) return; box.innerHTML=''; duel.forEach(function(eq,idx){ var bt=document.createElement('button'); bt.className='btn-y'; bt.innerText=eq; bt.onclick=function(){ jouerFifa(idx, duel); }; box.appendChild(bt); }); startFifaTimer(duel); }
+function goNextFifa(){ if(!fifaDejaJoue){ safe('fifaRes','Choisis d abord ton equipe ou attends les 7 secondes, puis passe au suivant.'); return; } clearInterval(fifaTimerId); fifaIdx++; newFifa(); }
 function jouerFifa(choix, duel){
-  if(fifaBloque) return; fifaBloque=true; fifaDejaJoue=true; clearInterval(fifaTimerId); document.getElementById('fifaTimer').innerText='✅ Répondu !';
+  if(fifaBloque) return; fifaBloque=true; fifaDejaJoue=true; clearInterval(fifaTimerId); safe('fifaTimer','✅ Répondu !');
   var s1=Math.floor(Math.random()*4), s2=Math.floor(Math.random()*4);
   var res=duel[0]+' '+s1+' - '+s2+' '+duel[1];
   var btns=document.getElementById('fifaBtns').children;
@@ -120,64 +128,63 @@ function jouerFifa(choix, duel){
     else if(gagnant!=-1 && i==choix && i!=gagnant){ btns[i].className='btn-mauvais'; btns[i].innerText='❌ '+txt; }
     else if(gagnant==-1 && i==choix){ btns[i].className='btn-bon'; btns[i].innerText='🤝 '+txt+' - NUL'; }
   }
-  if(gagnant!=-1 && choix==gagnant){ pts+=500; updatePts(); document.getElementById('fifaRes').innerText='✅ '+res+' - TU AS GAGNE +500 pts ! Lis, puis appuie sur Match Suivant.'; }
-  else if(gagnant==-1){ pts+=150; updatePts(); document.getElementById('fifaRes').innerText='🤝 '+res+' - MATCH NUL +150 pts. Lis, puis appuie sur Match Suivant.'; }
-  else { document.getElementById('fifaRes').innerText='❌ '+res+' - Perdu. La bonne equipe a ✅. Lis, puis appuie sur Match Suivant.'; }
+  if(gagnant!=-1 && choix==gagnant){ pts+=500; updatePts(); safe('fifaRes','✅ '+res+' - TU AS GAGNE +500 pts ! Lis, puis appuie sur Match Suivant.'); }
+  else if(gagnant==-1){ pts+=150; updatePts(); safe('fifaRes','🤝 '+res+' - MATCH NUL +150 pts. Lis, puis appuie sur Match Suivant.'); }
+  else { safe('fifaRes','❌ '+res+' - Perdu. La bonne equipe a ✅. Lis, puis appuie sur Match Suivant.'); }
 }
 
-// QUIZ 200 - 7 SECONDES
 var QUIZ=[];
 var baseQ=[
-["Combien de joueurs sur le terrain par equipe ?","11","9","10","12",0],
-["Combien de temps dure un match pro ?","90 min","60 min","80 min","120 min",0],
-["Que faire avant un match pour eviter blessure ?","Bien s echauffer","Dormir","Boire soda","Ne pas manger",0],
-["Quel poste protege le but ?","Gardien","Attaquant","Milieu","Ailier",0],
-["Combien de CAN le Cameroun a gagne ?","5","3","4","7",0],
-["Qui a marque en finale CAN 2017 ?","Vincent Aboubakar","Samuel Etoo","Roger Milla","Song",0],
-["Surnom du Cameroun ?","Lions Indomptables","Elephants","Aigles","Etalons",0],
-["Ou est le Stade Olembe ?","Yaounde","Douala","Bafoussam","Garoua",0],
-["Combien de remplacements en match pro ?","5","2","3","7",0],
-["Que boire pendant un match ?","Eau","Soda","Jus sucre","Cafe",0],
-["Que signifie carton rouge ?","Exclusion","Avertissement","Penalty","Coup franc",0],
-["Quelle partie interdite sauf gardien ?","Main","Pied","Tete","Poitrine",0],
-["Qui a organise CDM 2022 ?","Qatar","Russie","Bresil","France",0],
-["Qui a gagne CDM 2022 ?","Argentine","France","Croatie","Maroc",0],
-["Qui a 8 Ballons d Or ?","Messi","Ronaldo","Neymar","Mbappe",0],
-["Quel club a le plus gagne la LDC ?","Real Madrid","Barcelone","Bayern","Liverpool",0],
-["Role d un milieu ?","Defendre et organiser","Marquer seulement","Rester dans le but","Touches",0],
-["Pourquoi passes courtes ?","Garder ballon et avancer","Perdre temps","Fatiguer","Reculer",0],
-["Que faire attaquant sans ballon ?","Se demarquer","Rester immobile","Regarder public","Retourner",0],
-["Qualite la plus importante ?","Discipline et entrainement","Chaussures","Taille","Chance",0],
-["Combien de fois s entrainer par semaine ?","2 a 3 fois","1 fois","7 fois","Jamais",0],
-["Que manger avant match ?","Repas leger riz poulet banane","Beaucoup gras","Rien","Beaucoup sucre",0],
-["Pourquoi sommeil important ?","Pour recuperer et etre fort","Pour rien","Perdre temps","Grossir",0],
-["Quel club est a Garoua ?","Coton Sport","Canon","Union Douala","Bamboutos",0],
-["Quelle ville est capitale ?","Yaounde","Douala","Bafoussam","Garoua",0],
-["Quel stade a Bafoussam ?","Stade Kouekong","Olembe","Japoma","Roumde Adjia",0],
-["Que veut dire penalty ?","Coup franc a 11m apres faute","Tir milieu","Corner","Touche",0],
-["Combien points victoire ?","3","1","2","5",0],
-["Combien points nul ?","1","0","2","3",0],
-["Quel pays africain loin en CDM 2022 ?","Maroc","Cameroun","Senegal","Ghana",0],
-["Gardien camerounais en Europe ?","Andre Onana","Etoo","Milla","Song",0],
-["Role du capitaine ?","Motiver et parler arbitre","Crier","Marquer tout","Choisir equipe",0],
-["Que faire si tu rates penalty ?","Continuer rester concentre","Abandonner","Se disputer","Sortir",0],
-["Que veut dire fair-play ?","Jouer propre respecter adversaire","Tricher","Faire faute","Insulter",0],
-["Entrainement vitesse ?","Sprints courts","Dormir","Regarder TV","Manger",0],
-["Entrainement endurance ?","Course longue reguliere","Sauter une fois","Rester assis","Soda",0],
-["Pourquoi s etirer apres match ?","Eviter courbatures recuperer","Pour rien","Perdre temps","Transpirer",0],
-["Boisson apres sport ?","Eau","Soda","Alcool","Jus industriel",0],
-["Jeune veut devenir pro ?","Ecole + entrainement + serieux","Arreter ecole","Ne plus ecouter","Dimanche seulement",0],
-["Qui a gagne CAN 2023 ?","Cote dIvoire","Nigeria","Senegal","Cameroun",0],
-["Qui a gagne CAN 2021 ?","Senegal","Egypte","Cameroun","Algerie",0],
-["Plus de buts en CDM ?","Miroslav Klose","Pele","Messi","Ronaldo",0],
-["Plus de CDM gagnees ?","Bresil","Allemagne","Italie","Argentine",0],
-["Que veut dire dribble ?","Passer adversaire avec ballon","Passer ballon","Tirer","Arreter",0],
-["Que veut dire contre-attaque ?","Attaquer vite apres recuperation","Defendre lentement","Passe arriere","Rester camp",0],
-["Pourquoi lever tete en dribblant ?","Voir coequipiers et adversaires","Regarder ciel","Pour rien","Faire beau",0],
-["Coequipier fait erreur ?","L encourager c est une equipe","L insulter","Le frapper","Ne plus passer",0],
-["Duree mi-temps ?","15 min","5 min","30 min","45 min",0],
-["Que fait le VAR ?","Aide arbitre verifier","Rien","Marque buts","Remplace coach",0],
-["Que faire si equipe perd 2-0 ?","Ne pas abandonner continuer","Abandonner","Se disputer","Sortir",0]
+["Combien de joueurs sur le terrain par equipe ?","11","9","10","12"],
+["Combien de temps dure un match pro ?","90 min","60 min","80 min","120 min"],
+["Que faire avant un match pour eviter blessure ?","Bien s echauffer","Dormir","Boire soda","Ne pas manger"],
+["Quel poste protege le but ?","Gardien","Attaquant","Milieu","Ailier"],
+["Combien de CAN le Cameroun a gagne ?","5","3","4","7"],
+["Qui a marque en finale CAN 2017 ?","Vincent Aboubakar","Samuel Etoo","Roger Milla","Song"],
+["Surnom du Cameroun ?","Lions Indomptables","Elephants","Aigles","Etalons"],
+["Ou est le Stade Olembe ?","Yaounde","Douala","Bafoussam","Garoua"],
+["Combien de remplacements en match pro ?","5","2","3","7"],
+["Que boire pendant un match ?","Eau","Soda","Jus sucre","Cafe"],
+["Que signifie carton rouge ?","Exclusion","Avertissement","Penalty","Coup franc"],
+["Quelle partie interdite sauf gardien ?","Main","Pied","Tete","Poitrine"],
+["Qui a organise CDM 2022 ?","Qatar","Russie","Bresil","France"],
+["Qui a gagne CDM 2022 ?","Argentine","France","Croatie","Maroc"],
+["Qui a 8 Ballons d Or ?","Messi","Ronaldo","Neymar","Mbappe"],
+["Quel club a le plus gagne la LDC ?","Real Madrid","Barcelone","Bayern","Liverpool"],
+["Role d un milieu ?","Defendre et organiser","Marquer seulement","Rester dans le but","Touches"],
+["Pourquoi passes courtes ?","Garder ballon et avancer","Perdre temps","Fatiguer","Reculer"],
+["Que faire attaquant sans ballon ?","Se demarquer","Rester immobile","Regarder public","Retourner"],
+["Qualite la plus importante ?","Discipline et entrainement","Chaussures","Taille","Chance"],
+["Combien de fois s entrainer par semaine ?","2 a 3 fois","1 fois","7 fois","Jamais"],
+["Que manger avant match ?","Repas leger riz poulet banane","Beaucoup gras","Rien","Beaucoup sucre"],
+["Pourquoi sommeil important ?","Pour recuperer et etre fort","Pour rien","Perdre temps","Grossir"],
+["Quel club est a Garoua ?","Coton Sport","Canon","Union Douala","Bamboutos"],
+["Quelle ville est capitale ?","Yaounde","Douala","Bafoussam","Garoua"],
+["Quel stade a Bafoussam ?","Stade Kouekong","Olembe","Japoma","Roumde Adjia"],
+["Que veut dire penalty ?","Coup franc a 11m apres faute","Tir milieu","Corner","Touche"],
+["Combien points victoire ?","3","1","2","5"],
+["Combien points nul ?","1","0","2","3"],
+["Quel pays africain loin en CDM 2022 ?","Maroc","Cameroun","Senegal","Ghana"],
+["Gardien camerounais en Europe ?","Andre Onana","Etoo","Milla","Song"],
+["Role du capitaine ?","Motiver et parler arbitre","Crier","Marquer tout","Choisir equipe"],
+["Que faire si tu rates penalty ?","Continuer rester concentre","Abandonner","Se disputer","Sortir"],
+["Que veut dire fair-play ?","Jouer propre respecter adversaire","Tricher","Faire faute","Insulter"],
+["Entrainement vitesse ?","Sprints courts","Dormir","Regarder TV","Manger"],
+["Entrainement endurance ?","Course longue reguliere","Sauter une fois","Rester assis","Soda"],
+["Pourquoi s etirer apres match ?","Eviter courbatures recuperer","Pour rien","Perdre temps","Transpirer"],
+["Boisson apres sport ?","Eau","Soda","Alcool","Jus industriel"],
+["Jeune veut devenir pro ?","Ecole + entrainement + serieux","Arreter ecole","Ne plus ecouter","Dimanche seulement"],
+["Qui a gagne CAN 2023 ?","Cote dIvoire","Nigeria","Senegal","Cameroun"],
+["Qui a gagne CAN 2021 ?","Senegal","Egypte","Cameroun","Algerie"],
+["Plus de buts en CDM ?","Miroslav Klose","Pele","Messi","Ronaldo"],
+["Plus de CDM gagnees ?","Bresil","Allemagne","Italie","Argentine"],
+["Que veut dire dribble ?","Passer adversaire avec ballon","Passer ballon","Tirer","Arreter"],
+["Que veut dire contre-attaque ?","Attaquer vite apres recuperation","Defendre lentement","Passe arriere","Rester camp"],
+["Pourquoi lever tete en dribblant ?","Voir coequipiers et adversaires","Regarder ciel","Pour rien","Faire beau"],
+["Coequipier fait erreur ?","L encourager c est une equipe","L insulter","Le frapper","Ne plus passer"],
+["Duree mi-temps ?","15 min","5 min","30 min","45 min"],
+["Que fait le VAR ?","Aide arbitre verifier","Rien","Marque buts","Remplace coach"],
+["Que faire si equipe perd 2-0 ?","Ne pas abandonner continuer","Abandonner","Se disputer","Sortir"]
 ];
 baseQ.forEach(function(r){ var opts=[r[1],r[2],r[3],r[4]]; shuffle(opts); QUIZ.push({q:r[0], o:opts, a:opts.indexOf(r[1])}); });
 var CAN=[["1957","Egypte"],["1963","Ghana"],["1965","Ghana"],["1976","Maroc"],["1980","Nigeria"],["1984","Cameroun"],["1986","Egypte"],["1988","Cameroun"],["1990","Algerie"],["1992","Cote dIvoire"],["1994","Nigeria"],["1996","Afrique du Sud"],["1998","Egypte"],["2000","Cameroun"],["2002","Cameroun"],["2004","Tunisie"],["2006","Egypte"],["2008","Egypte"],["2010","Egypte"],["2012","Zambie"],["2013","Nigeria"],["2015","Cote dIvoire"],["2017","Cameroun"],["2019","Algerie"],["2021","Senegal"],["2023","Cote dIvoire"]];
@@ -193,19 +200,18 @@ var ei=0; while(QUIZ.length<200){ var e=extra[ei%extra.length]; addGen(e[0], e[1
 QUIZ=QUIZ.slice(0,200);
 var quizOrder=[], quizIdx=0, quizScore=0, quizBloque=false, quizDejaJoue=false;
 function resetQuiz(){ quizOrder=[]; for(var i=0;i<200;i++) quizOrder.push(i); shuffle(quizOrder); quizIdx=0; } resetQuiz();
-function nextQuiz(){ quizBloque=false; quizDejaJoue=false; if(quizIdx>=200){ resetQuiz(); quizScore=0; } var q=QUIZ[quizOrder[quizIdx]]; document.getElementById('quizCount').innerText='Question '+(quizIdx+1)+' / 200 - Aleatoire - Score : '+quizScore; document.getElementById('quizQ').innerText=q.q; document.getElementById('quizRes').innerText='Tu as 7 secondes pour repondre. Vite !'; var box=document.getElementById('quizBtns'); box.innerHTML=''; q.o.forEach(function(opt,idx){ var bt=document.createElement('button'); bt.className='btn-y'; bt.innerText=opt; bt.onclick=function(){ repondQuiz(idx,q); }; box.appendChild(bt); }); startQuizTimer(q); }
-function goNextQuiz(){ if(!quizDejaJoue){ document.getElementById('quizRes').innerText='Choisis d abord une reponse ou attends les 7 secondes, puis passe a la suivante.'; return; } clearInterval(quizTimerId); quizIdx++; nextQuiz(); }
+function nextQuiz(){ quizBloque=false; quizDejaJoue=false; if(quizIdx>=200){ resetQuiz(); quizScore=0; } var q=QUIZ[quizOrder[quizIdx]]; safe('quizCount','Question '+(quizIdx+1)+' / 200 - Aleatoire - Score : '+quizScore); safe('quizQ',q.q); safe('quizRes','Tu as 7 secondes pour repondre. Vite !'); var box=document.getElementById('quizBtns'); if(!box) return; box.innerHTML=''; q.o.forEach(function(opt,idx){ var bt=document.createElement('button'); bt.className='btn-y'; bt.innerText=opt; bt.onclick=function(){ repondQuiz(idx,q); }; box.appendChild(bt); }); startQuizTimer(q); }
+function goNextQuiz(){ if(!quizDejaJoue){ safe('quizRes','Choisis d abord une reponse ou attends les 7 secondes, puis passe a la suivante.'); return; } clearInterval(quizTimerId); quizIdx++; nextQuiz(); }
 function repondQuiz(choix,q){
-  if(quizBloque) return; quizBloque=true; quizDejaJoue=true; clearInterval(quizTimerId); document.getElementById('quizTimer').innerText='✅ Répondu !';
+  if(quizBloque) return; quizBloque=true; quizDejaJoue=true; clearInterval(quizTimerId); safe('quizTimer','✅ Répondu !');
   var btns=document.getElementById('quizBtns').children;
   for(var i=0;i<btns.length;i++){
     var txt=btns[i].innerText;
     if(i==q.a){ btns[i].className='btn-bon'; btns[i].innerText='✅ '+txt; }
     else if(i==choix && choix!=q.a){ btns[i].className='btn-mauvais'; btns[i].innerText='❌ '+txt; }
   }
-  if(choix==q.a){ pts+=100; quizScore++; updatePts(); document.getElementById('quizRes').innerText='✅ Bonne reponse ! +100 pts. Prends ton temps pour lire, puis appuie sur Question Suivante.'; }
-  else { document.getElementById('quizRes').innerText='❌ Mauvaise. Ta reponse est en rouge. La bonne est en vert ✅ : '+q.o[q.a]+'. Prends ton temps pour lire, puis appuie sur Question Suivante.'; }
+  if(choix==q.a){ pts+=100; quizScore++; updatePts(); safe('quizRes','✅ Bonne reponse ! +100 pts. Prends ton temps pour lire, puis appuie sur Question Suivante.'); }
+  else { safe('quizRes','❌ Mauvaise. Ta reponse est en rouge. La bonne est en vert ✅ : '+q.o[q.a]+'. Prends ton temps pour lire, puis appuie sur Question Suivante.'); }
 }
 
-// AVION
-function decoller(){ if(playing) return; playing=true; mult=1; var plane=document.getElementById('avionPlane'); plane.style.left='5px'; plane.style.bottom
+function decoller(){ if(playing) return; playing=true; mult=1; var plane=document.getElementById('avionPlane'); plane.style.left='5px'; plane.style.bottom='15px'; safe('avionRes','Decollage ! Il monte... Il traverse les montagnes...'); timer=setInterval(function(){ mult+=0.1; var m=document.getElementById('mult'); if(m)

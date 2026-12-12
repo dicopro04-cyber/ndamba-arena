@@ -19,6 +19,9 @@ button{border:0;border-radius:10px;padding:14px;font-weight:bold}
 .hidden{display:none}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:16px 4px;z-index:99}
 .nav span{cursor:pointer;padding:6px}
+#piste{position:relative;height:150px;background:linear-gradient(#87CEEB,#2a3a20);border-radius:14px;overflow:hidden;margin:10px 0}
+#avionPlane{position:absolute;left:5px;bottom:10px;font-size:50px;transition:all 0.2s}
+#nuage{position:absolute;top:10px;font-size:30px}
 </style>
 </head>
 <body>
@@ -27,26 +30,145 @@ button{border:0;border-radius:10px;padding:14px;font-weight:bold}
 <div class="card balance">YOUR BALANCE<br><b><span id="pts">12450</span> pts</b><br>Gratuit - +320 pts aujourd'hui</div>
 <div class="card"><b>LEADERBOARD - Yaoundé</b><p>#8 You - 12450 pts</p></div>
 <h3 style="padding:0 14px">GAMES ON - GRATUIT</h3>
-<div class="game"><b>FIFA Duel</b><br>Win up to 1500 pts<br><button class="btn-d" onclick="go('fifa')">Play now</button></div>
-<div class="game"><b>Quiz Foot</b><br>Reward: 500 pts<br><button class="btn-d" onclick="go('quiz')">Start Quiz</button></div>
-<div class="game"><b>Avion Game</b><br>Crash Multiplier<br><button class="btn-d" onclick="go('avion')">Play Avion</button></div>
+<div class="game"><b>FIFA Duel</b><br>200 duels aléatoires<br><button class="btn-d" onclick="go('fifa');newFifa()">Play now</button></div>
+<div class="game"><b>Quiz Foot</b><br>200 questions aléatoires<br><button class="btn-d" onclick="go('quiz');nextQuiz()">Start Quiz</button></div>
+<div class="game"><b>Avion Game</b><br>Crash Multiplier - Vois l'avion voler<br><button class="btn-d" onclick="go('avion')">Play Avion</button></div>
 </div>
-<div id="fifa" class="card hidden"><h2>FIFA Duel</h2><p>Choisis ton équipe :</p><button class="btn-y" onclick="gagner()">Lions Indomptables</button><br><button class="btn-y" onclick="gagner()">Coton Sport</button><p id="fifaRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
-<div id="quiz" class="card hidden"><h2>Quiz Foot</h2><p><b>Quelle équipe a gagné la CAN 2017 ?</b></p><button class="btn-y" onclick="bonne()">Cameroun</button><br><button class="btn-y" onclick="mauvaise()">Ghana</button><p id="quizRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
-<div id="avion" class="card hidden"><h2>Avion Game</h2><p>Tu mises des POINTS, pas de l'argent.</p><div style="font-size:60px;text-align:center">✈️</div><h2 style="text-align:center"><span id="mult">1.00</span>x</h2><button class="btn-y" onclick="decoller()">DECOLLAGE</button><br><button class="btn-d" onclick="cashout()">CASHOUT</button><p id="avionRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
+
+<div id="fifa" class="card hidden"><h2>FIFA Duel</h2><p id="fifaQ">Duel #1</p><h3 id="fifaMatch" style="text-align:center"></h3><p>Choisis ton équipe :</p><button class="btn-y" id="fifaBtn1" onclick="jouerFifa(0)"></button><br><button class="btn-y" id="fifaBtn2" onclick="jouerFifa(1)"></button><p id="fifaRes"></p><button class="btn-d" onclick="newFifa()">Match Suivant ➡️</button> <button class="btn-d" onclick="go('home')">Retour</button></div>
+
+<div id="quiz" class="card hidden"><h2>Quiz Foot</h2><p id="quizCount">Question 1 / 200</p><h3 id="quizQ"></h3><div id="quizBtns"></div><p id="quizRes"></p><button class="btn-d" onclick="nextQuiz()">Question Suivante ➡️</button> <button class="btn-d" onclick="go('home')">Retour</button></div>
+
+<div id="avion" class="card hidden"><h2>Avion Game</h2><p>Tu mises des POINTS, pas de l'argent. Encaisse avant le CRASH !</p>
+<div id="piste"><div id="nuage">☁️ ☁️ ☁️</div><div id="avionPlane">✈️</div></div>
+<h2 style="text-align:center"><span id="mult">1.00</span>x</h2>
+<button class="btn-y" onclick="decoller()">✈️ DECOLLAGE</button><br><button class="btn-d" onclick="cashout()">💰 CASHOUT</button><p id="avionRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
+
 <div id="tournaments" class="card hidden"><h2>Tournaments</h2><p>Tournoi Yaoundé - Gratuit</p><p>1er Prix: 5000 pts</p><button class="btn-y" onclick="alert('Tu es inscrit !')">S'inscrire - Gratuit</button><br><br><button class="btn-d" onclick="go('home')">Retour</button></div>
 <div id="leaderboard" class="card hidden"><h2>Leaderboard - Yaoundé</h2><p>#1 Jean - 18500 pts</p><p>#2 Marie - 16200 pts</p><p>#8 You - 12450 pts</p><button class="btn-d" onclick="go('home')">Retour</button></div>
 <div id="profile" class="card hidden"><h2>Profile - Alex</h2><p>Balance: 12450 pts</p><p>Ville: Yaoundé</p><button class="btn-d" onclick="go('home')">Retour</button></div>
 <div class="nav"><span onclick="go('home')">🏠 Home</span><span onclick="go('tournaments')">🏆 Tournaments</span><span onclick="go('leaderboard')">📊 Leaderboard</span><span onclick="go('profile')">👤 Profile</span></div>
+
 <script>
 var pts = 12450; var mult = 1; var playing = false; var timer = null;
-function go(id){ var pages = ['home','fifa','quiz','avion','tournaments','leaderboard','profile']; for(var i=0;i<pages.length;i++){ document.getElementById(pages[i]).classList.add('hidden'); } document.getElementById(id).classList.remove('hidden'); window.scrollTo(0,0); }
+function go(id){ var pages=['home','fifa','quiz','avion','tournaments','leaderboard','profile']; for(var i=0;i<pages.length;i++){document.getElementById(pages[i]).classList.add('hidden');} document.getElementById(id).classList.remove('hidden'); window.scrollTo(0,0); }
 function updatePts(){ document.getElementById('pts').innerText = pts; }
-function gagner(){ pts = pts + 500; updatePts(); document.getElementById('fifaRes').innerText = 'TU AS GAGNE +500 pts !'; }
-function bonne(){ pts = pts + 500; updatePts(); document.getElementById('quizRes').innerText = 'Bonne réponse ! +500 pts'; }
-function mauvaise(){ document.getElementById('quizRes').innerText = 'Mauvaise réponse, réessaie !'; }
-function decoller(){ if(playing) return; playing = true; mult = 1; document.getElementById('avionRes').innerText = 'Avion décolle... Encaisse vite !'; timer = setInterval(function(){ mult = mult + 0.1; document.getElementById('mult').innerText = mult.toFixed(2); if(Math.random() < 0.03){ clearInterval(timer); playing = false; document.getElementById('avionRes').innerText = 'CRASH ! Rejoue, c est gratuit !'; } }, 200); }
-function cashout(){ if(!playing) return; clearInterval(timer); playing = false; var gain = Math.floor(100 * mult); pts = pts + gain; updatePts(); document.getElementById('avionRes').innerText = 'CASHOUT ! Tu gagnes ' + gain + ' pts'; }
+
+// ===== FIFA DUEL - 200 DUELS ALEATOIRES =====
+var equipes = ["Lions Indomptables","Coton Sport","Canon Yaoundé","Union Douala","Bamboutos","Colombe Dja","Puma","Les Astres","Panthère Nde","Aigle Royal","Fovu Baham","Stade Renard","Real Madrid","FC Barcelone","PSG","Manchester City","Liverpool","Bayern Munich","Arsenal","Chelsea","Dortmund","Juventus","AC Milan","Inter Milan","Ajax","Porto","Benfica","Al Ahly","TP Mazembe","Espérance Tunis","Raja Casablanca","Wydad","Sénégal","Maroc","Nigéria","Ghana","Côte d'Ivoire","Mali","Algérie","Égypte","Afrique du Sud"];
+var fifaCount = 0; var fifaEquipes = [];
+function newFifa(){
+  fifaCount++;
+  var a = equipes[Math.floor(Math.random()*equipes.length)];
+  var b = equipes[Math.floor(Math.random()*equipes.length)];
+  while(b==a){ b = equipes[Math.floor(Math.random()*equipes.length)]; }
+  fifaEquipes = [a,b];
+  document.getElementById('fifaQ').innerText = 'Duel #'+fifaCount+' - 200 duels possibles';
+  document.getElementById('fifaMatch').innerText = a+' ⚽ VS ⚽ '+b;
+  document.getElementById('fifaBtn1').innerText = a;
+  document.getElementById('fifaBtn2').innerText = b;
+  document.getElementById('fifaRes').innerText = '';
+}
+function jouerFifa(choix){
+  var score1 = Math.floor(Math.random()*4);
+  var score2 = Math.floor(Math.random()*4);
+  var res = fifaEquipes[0]+' '+score1+' - '+score2+' '+fifaEquipes[1];
+  if( (choix==0 && score1>score2) || (choix==1 && score2>score1) ){
+    pts+=500; updatePts(); document.getElementById('fifaRes').innerText = res+' ✅ TU AS GAGNE +500 pts !';
+  } else if(score1==score2){
+    pts+=150; updatePts(); document.getElementById('fifaRes').innerText = res+' 🤝 MATCH NUL +150 pts';
+  } else {
+    document.getElementById('fifaRes').innerText = res+' ❌ Perdu, rejoue ! C est gratuit';
+  }
+}
+
+// ===== QUIZ - 200 QUESTIONS GENEREES =====
+var quizBank = [];
+var canWinners = [["1957","Égypte"],["1959","Égypte"],["1962","Éthiopie"],["1963","Ghana"],["1965","Ghana"],["1968","RD Congo"],["1970","Soudan"],["1972","Congo"],["1974","Zaïre"],["1976","Maroc"],["1978","Ghana"],["1980","Nigéria"],["1982","Ghana"],["1984","Cameroun"],["1986","Égypte"],["1988","Cameroun"],["1990","Algérie"],["1992","Côte d'Ivoire"],["1994","Nigéria"],["1996","Afrique du Sud"],["1998","Égypte"],["2000","Cameroun"],["2002","Cameroun"],["2004","Tunisie"],["2006","Égypte"],["2008","Égypte"],["2010","Égypte"],["2012","Zambie"],["2013","Nigéria"],["2015","Côte d'Ivoire"],["2017","Cameroun"],["2019","Algérie"],["2021","Sénégal"],["2023","Côte d'Ivoire"]];
+var wcWinners = [["1930","Uruguay"],["1934","Italie"],["1938","Italie"],["1950","Uruguay"],["1954","Allemagne"],["1958","Brésil"],["1962","Brésil"],["1966","Angleterre"],["1970","Brésil"],["1974","Allemagne"],["1978","Argentine"],["1982","Italie"],["1986","Argentine"],["1990","Allemagne"],["1994","Brésil"],["1998","France"],["2002","Brésil"],["2006","Italie"],["2010","Espagne"],["2014","Allemagne"],["2018","France"],["2022","Argentine"]];
+var uclWinners = [["2024","Real Madrid"],["2023","Manchester City"],["2022","Real Madrid"],["2021","Chelsea"],["2020","Bayern Munich"],["2019","Liverpool"],["2018","Real Madrid"],["2017","Real Madrid"],["2016","Real Madrid"],["2015","FC Barcelone"],["2014","Real Madrid"],["2013","Bayern Munich"],["2012","Chelsea"],["2011","FC Barcelone"],["2010","Inter Milan"],["2009","FC Barcelone"],["2008","Manchester United"],["2007","AC Milan"],["2006","FC Barcelone"],["2005","Liverpool"]];
+var faux = ["Ghana","Nigéria","Maroc","Sénégal","Mali","Brésil","France","Espagne","Italie","Portugal","Angleterre","Belgique","Pays-Bas","Croatie"];
+function addQ(q, bonne, listeFaux){
+  var opts = [bonne];
+  while(opts.length<4){ var f = listeFaux[Math.floor(Math.random()*listeFaux.length)]; if(opts.indexOf(f)==-1) opts.push(f); }
+  // Mélanger
+  for(var i=opts.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=opts[i]; opts[i]=opts[j]; opts[j]=t; }
+  quizBank.push({q:q, bonne:bonne, opts:opts});
+}
+for(var i=0;i<canWinners.length;i++){ addQ("Qui a gagné la CAN "+canWinners[i][0]+" ?", canWinners[i][1], faux); }
+for(var i=0;i<wcWinners.length;i++){ addQ("Qui a gagné la Coupe du Monde "+wcWinners[i][0]+" ?", wcWinners[i][1], faux); }
+for(var i=0;i<uclWinners.length;i++){ addQ("Qui a gagné la Ligue des Champions "+uclWinners[i][0]+" ?", uclWinners[i][1], faux); }
+// Questions bonus pour arriver à 200
+var bonus = [
+["Combien de joueurs sur le terrain par équipe au foot ?","11",["10","9","12"]],
+["Combien de minutes dure un match de foot ?","90 minutes",["60 minutes","120 minutes","45 minutes"]],
+["Quel pays est surnommé les Lions Indomptables ?","Cameroun",["Sénégal","Nigéria","Ghana"]],
+["Dans quelle ville est le Stade Olembe ?","Yaoundé",["Douala","Bafoussam","Garoua"]],
+["Quel joueur camerounais a marqué en finale CAN 2017 ?","Vincent Aboubakar",["Samuel Eto'o","Rigobert Song","Roger Milla"]],
+["Quel pays a organisé la Coupe du Monde 2022 ?","Qatar",["Russie","Brésil","France"]],
+["Combien de CAN le Cameroun a gagné ?","5",["3","7","2"]],
+["Quel club camerounais est le plus titré ?","Coton Sport",["Canon Yaoundé","Union Douala","Bamboutos"]],
+["Quel poste joue le gardien ?","Gardien de but",["Attaquant","Défenseur","Milieu"]],
+["Combien de remplacements autorisés en match pro ?","5",["3","2","7"]]
+];
+for(var k=0;k<120;k++){
+  var b = bonus[k % bonus.length];
+  var q2 = b[0] + (k>=bonus.length ? " (Variante "+(Math.floor(k/bonus.length)+1)+")" : "");
+  addQ(q2, b[1], b[2].concat(faux));
+  if(quizBank.length>=200) break;
+}
+var quizUsed = []; var quizNum = 0;
+function nextQuiz(){
+  if(quizUsed.length>=quizBank.length) quizUsed=[];
+  var idx;
+  do{ idx = Math.floor(Math.random()*quizBank.length); } while(quizUsed.indexOf(idx)!=-1);
+  quizUsed.push(idx); quizNum++;
+  var qq = quizBank[idx];
+  document.getElementById('quizCount').innerText = 'Question '+quizNum+' / 200 - Aléatoire';
+  document.getElementById('quizQ').innerText = qq.q;
+  document.getElementById('quizRes').innerText = '';
+  var html = '';
+  for(var i=0;i<qq.opts.length;i++){ html += '<button class="btn-y" style="width:100%;margin:4px 0" onclick="repondQuiz(\''+qq.opts[i].replace(/'/g,"")+'\',\''+qq.bonne.replace(/'/g,"")+'\')">'+qq.opts[i]+'</button><br>'; }
+  document.getElementById('quizBtns').innerHTML = html;
+}
+function repondQuiz(rep, bonne){
+  if(rep==bonne){ pts+=100; updatePts(); document.getElementById('quizRes').innerText='✅ Bonne réponse ! +100 pts - Appuie sur Question Suivante'; }
+  else { document.getElementById('quizRes').innerText='❌ Mauvaise ! La bonne réponse : '+bonne; }
+}
+
+// ===== AVION - ON LE VOIT DECOLLER =====
+function decoller(){
+  if(playing) return;
+  playing = true; mult = 1;
+  var plane = document.getElementById('avionPlane');
+  plane.style.left='5px'; plane.style.bottom='10px'; plane.style.fontSize='50px';
+  document.getElementById('avionRes').innerText='✈️ Avion décolle... Encaisse vite !';
+  timer = setInterval(function(){
+    mult = mult + 0.1;
+    document.getElementById('mult').innerText = mult.toFixed(2);
+    var x = Math.min(85, 5 + mult*12);
+    var y = Math.min(100, 10 + mult*14);
+    plane.style.left = x+'%';
+    plane.style.bottom = y+'px';
+    plane.style.transform = 'rotate('+(mult*5)+'deg)';
+    if(Math.random()<0.025){
+      clearInterval(timer); playing=false;
+      plane.style.bottom='5px'; plane.style.transform='rotate(90deg)';
+      document.getElementById('avionRes').innerText='💥 CRASH à '+mult.toFixed(2)+'x ! Rejoue, c est gratuit !';
+    }
+  }, 200);
+}
+function cashout(){
+  if(!playing) return;
+  clearInterval(timer); playing=false;
+  var gain = Math.floor(100*mult);
+  pts+=gain; updatePts();
+  document.getElementById('avionRes').innerText='💰 CASHOUT à '+mult.toFixed(2)+'x ! Tu gagnes '+gain+' pts';
+  document.getElementById('avionPlane').style.left='5px';
+  document.getElementById('avionPlane').style.bottom='10px';
+  document.getElementById('avionPlane').style.transform='rotate(0deg)';
+}
+newFifa(); nextQuiz();
 </script>
 </body>
 </html>

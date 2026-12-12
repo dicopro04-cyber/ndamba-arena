@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NDAMBA ARENA - Joue Gratuitement</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1f0f;color:#fff;font-family:Arial,sans-serif}
+.top{padding:14px;text-align:center;background:#1a2e1a}.top h1{color:#d4e157;letter-spacing:3px;margin:0}
+.card{margin:12px;background:#2a3a20;border-radius:16px;padding:14px}
+.balance{background:linear-gradient(90deg,#8BC34A,#CDDC39);color:#222;border-radius:16px;padding:16px}
+.balance b{font-size:32px}.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer}
+.btn-y{background:#FFEB3B}.btn-d{background:#111;color:#fff}.game{background:#FFEB3B;color:#222;border-radius:16px;padding:14px;margin:12px;display:flex;justify-content:space-between;align-items:center}
+.game p{margin:4px 0;font-size:13px}.hidden{display:none}
+input{padding:10px;border-radius:10px;border:0;width:100%;margin:6px 0}.q{font-size:18px;font-weight:bold}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px}
+#plane{font-size:60px}
+</style></head>
+<body>
+<div class="top"><h1>NDAMBA ARENA 🇨🇲</h1><p>Welcome back, Alex!</p></div>
+<div id="home">
+<div class="card balance"><div>YOUR BALANCE</div><b><span id="pts">12450</span> pts 🪙</b><div>+320 pts earned today • Gratuit</div></div>
+<div class="card"><b>LEADERBOARD • Yaoundé 🇨🇲</b><p>#8 You — <span id="pts2">12450</span> pts ▲ +3 this week</p></div>
+<h3 style="padding:0 14px">GAMES ON - GRATUIT</h3>
+<div class="game"><div><b>🎮 FIFA Duel</b><p>PvP 1v1 • Live now • 2.1k players</p><p>🏆 Win up to 1,500 pts</p></div><button class="btn btn-y" onclick="show('fifa')">Play now →</button></div>
+<div class="game"><div><b>❓⚽ Quiz Foot</b><p>Football Trivia • 5 questions • 5 min</p><p>⭐ Reward: 500 pts</p></div><button class="btn btn-d" onclick="show('quiz')">Start Quiz →</button></div>
+<div class="game"><div><b>✈️ Avion Game</b><p>Crash Multiplier • Quick Cashout</p><p>📈 High risk • High reward - GRATUIT</p></div><button class="btn btn-d" onclick="show('avion')">Play →</button></div>
+</div>
+<div id="fifa" class="card hidden"><h2>🎮 FIFA Duel - GRATUIT</h2><p>Choisis ton équipe :</p>
+<button class="btn btn-y" onclick="duel('Lions Indomptables')">🦁 Lions</button>
+<button class="btn btn-y" onclick="duel('Coton Sport')">Coton Sport</button>
+<button class="btn btn-y" onclick="duel('Canon Yaoundé')">Canon</button>
+<p id="fifaRes"></p><button class="btn btn-d" onclick="show('home')">← Retour</button></div>
+<div id="quiz" class="card hidden"><h2>⚽ Quiz Foot</h2><p id="qText" class="q"></p><div id="qBtns"></div><p id="qRes"></p><button class="btn btn-d" onclick="show('home')">← Retour</button></div>
+<div id="avion" class="card hidden"><h2>✈️ Avion Game - 100% GRATUIT</h2><p>Tu mises des POINTS, pas de l'argent. L'avion monte, tu dois encaisser avant qu'il crash !</p>
+<div id="plane">✈️</div><h2><span id="mult">1.00</span>x</h2>
+<input id="mise" type="number" value="100" placeholder="Mise en pts">
+<button class="btn btn-y" onclick="startAvion()">DÉCOLLAGE ✈️</button>
+<button class="btn btn-d" onclick="cashout()">💰 CASHOUT</button>
+<p id="avionRes"></p><button class="btn btn-d" onclick="show('home')">← Retour</button></div>
+<div class="nav"><span>🏠 Home</span><span>🏆 Tournaments</span><span>📊 Leaderboard</span><span>👤 Profile</span></div>
+<script>
+let pts=12450, qi=0, qscore=0;
+let questions=[
+{q:"Quelle équipe a gagné la CAN 2017 ?",a:["Cameroun","Ghana","Egypte"],b:0},
+{q:"Qui est le capitaine des Lions Indomptables ?",a:["Vincent Aboubakar","Samuel Eto'o","Rigobert Song"],b:0},
+{q:"Dans quelle ville joue Coton Sport ?",a:["Garoua","Douala","Yaoundé"],b:0},
+{q:"Combien de joueurs sur le terrain par équipe ?",a:["11","10","9"],b:0},
+{q:"La Coupe du Monde 2026 se joue où ?",a:["USA / Canada / Mexique","France","Qatar"],b:0}
+];
+function show(id){['home','fifa','quiz','avion'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id=='quiz')showQ();window.scrollTo(0,0)}
+function update(){document.getElementById('pts').innerText=pts;document.getElementById('pts2').innerText=pts}
+function duel(team){let adv=Math.floor(Math.random()*5)+1;let toi=Math.floor(Math.random()*5)+1;let res=`${team} ${toi} - ${adv} Adversaire<br>`;if(toi>adv){pts+=500;res+="🎉 TU AS GAGNÉ +500 pts !"}else if(toi==adv){pts+=100;res+="🤝 MATCH NUL +100 pts"}else{res+="😢 Tu as perdu, rejoue !"}document.getElementById('fifaRes').innerHTML=res;update()}
+function showQ(){if(qi>=questions.length){document.getElementById('qText').innerText=`Fini ! Score: ${qscore}/${questions.length}`;document.getElementById('qBtns').innerHTML="";if(qscore>=3){pts+=500;document.getElementById('qRes').innerText="🎉 +500 pts ajoutés !";update()}qi=0;qscore=0;return}let q=questions[qi];document.getElementById('qText').innerText=`${qi+1}. ${q.q}`;document.getElementById('qBtns').innerHTML=q.a.map((x,i)=>`<button class="btn btn-y" onclick="answer(${i})">${x}</button> `).join('')}
+function answer(i){if(i==questions[qi].b){qscore++;document.getElementById('qRes').innerText="✅ Bonne réponse !"}else{document.getElementById('qRes').innerText="❌ Mauvaise réponse"}qi++;setTimeout(showQ,800)}
+let mult=1, playing=false, mise=0, timer;
+function startAvion(){if(playing)return;mise=parseInt(document.getElementById('mise').value);if(mise>pts||mise<=0){alert("Tu n'as pas assez de pts !");return}pts-=mise;update();mult=1;playing=true;document.getElementById('avionRes').innerText="L'avion décolle... Encaisse vite !";timer=setInterval(()=>{mult+=0.05+Math.random()*0.15;document.getElementById('mult').innerText=mult.toFixed(2);if(Math.random()<0.04){clearInterval(timer);playing=false;document.getElementById('avionRes').innerText="💥 CRASH ! Tu as perdu "+mise+" pts. Rejoue, c'est gratuit !";document.getElementById('plane').innerText="💥"}},150)}
+function cashout(){if(!playing)return;clearInterval(timer);playing=false;let gain=Math.floor(mise*mult);pts+=gain;update();document.getElementById('avionRes').innerText=`💰 CASHOUT ! Tu gagnes ${gain} pts (x${mult.toFixed(2)})`;document.getElementById('plane').innerText="✈️"}
+</script></body></html>

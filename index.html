@@ -13,9 +13,11 @@ body{margin:0;background:#0f1f0f;color:#fff;font-family:Arial;padding-bottom:110
 .balance b{font-size:30px}
 .game{background:#FFEB3B;color:#222;margin:12px;padding:14px;border-radius:16px}
 a.btn{display:block;text-align:center;text-decoration:none;background:#111;color:#fff;border-radius:10px;padding:16px;font-weight:bold;margin-top:10px;font-size:17px}
-button{border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%;margin:5px 0}
+button{border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%;margin:5px 0;font-size:16px}
 .btn-y{background:#FFEB3B;color:#222}
 .btn-d{background:#111;color:#fff}
+.btn-bon{background:#22C55E !important;color:#fff !important}
+.btn-mauvais{background:#EF4444 !important;color:#fff !important}
 a.btn-retour{display:block;text-align:center;text-decoration:none;background:#111;color:#fff;border-radius:10px;padding:14px;font-weight:bold;margin-top:10px}
 .page{display:none}
 .page:target{display:block}
@@ -35,8 +37,8 @@ body:has(#fifa:target) #home, body:has(#quiz:target) #home, body:has(#avion:targ
 <div id="home" class="page">
 <div class="card balance">YOUR BALANCE<br><b><span id="pts">12450</span> pts</b><br>Gratuit - +320 pts aujourd'hui</div>
 <h3 style="padding:0 14px">GAMES ON - GRATUIT</h3>
-<div class="game"><b>FIFA Duel - 200 Duels</b><br>Aléatoire<br><a class="btn" href="#fifa">▶ Play now</a></div>
-<div class="game"><b>Quiz Foot - 200 Questions</b><br>Aléatoire, ça enchaîne seul<br><a class="btn" href="#quiz">▶ Start Quiz</a></div>
+<div class="game"><b>FIFA Duel - 200 Duels</b><br>Aléatoire - ❌ / ✅<br><a class="btn" href="#fifa">▶ Play now</a></div>
+<div class="game"><b>Quiz Foot - 200 Questions</b><br>Aléatoire - ❌ / ✅<br><a class="btn" href="#quiz">▶ Start Quiz</a></div>
 <div class="game"><b>Avion Game</b><br>Traverse les montagnes<br><a class="btn" href="#avion">▶ Play Avion</a></div>
 </div>
 
@@ -60,15 +62,31 @@ var pts=12450, mult=1, playing=false, timer=null;
 function updatePts(){ var e=document.getElementById('pts'); if(e) e.innerText=pts; }
 function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
 
-// FIFA 200
+// FIFA 200 - AVEC ❌ / ✅
 var equipes=["Lions Indomptables","Coton Sport","Canon Yaounde","Union Douala","Bamboutos","Colombe Dja","Panthere Nde","Real Madrid","FC Barcelone","PSG","Man City","Liverpool","Bayern","Arsenal","Chelsea","Juventus","AC Milan","Al Ahly","TP Mazembe","Raja","Senegal","Maroc","Nigeria","Ghana","Cote dIvoire","Mali","Algerie","Egypte","Tunisie","France","Argentine","Bresil","Portugal","Angleterre"];
 var fifaDuels=[]; (function(){ var c=[]; for(var i=0;i<equipes.length;i++){ for(var j=i+1;j<equipes.length;j++){ c.push([equipes[i],equipes[j]]); } } shuffle(c); fifaDuels=c.slice(0,200); })();
 var fifaOrder=[]; var fifaIdx=0; var fifaBloque=false;
 function resetFifa(){ fifaOrder=[]; for(var i=0;i<200;i++) fifaOrder.push(i); shuffle(fifaOrder); fifaIdx=0; } resetFifa();
 function newFifa(){ fifaBloque=false; if(fifaIdx>=200) resetFifa(); var duel=fifaDuels[fifaOrder[fifaIdx]]; document.getElementById('fifaQ').innerText='Duel '+(fifaIdx+1)+' / 200 - Aleatoire'; document.getElementById('fifaMatch').innerText=duel[0]+'  VS  '+duel[1]; document.getElementById('fifaRes').innerText='Choisis ton equipe :'; var box=document.getElementById('fifaBtns'); box.innerHTML=''; duel.forEach(function(eq,idx){ var bt=document.createElement('button'); bt.className='btn-y'; bt.innerText=eq; bt.onclick=function(){ jouerFifa(idx, duel); }; box.appendChild(bt); }); }
-function jouerFifa(choix, duel){ if(fifaBloque) return; fifaBloque=true; var s1=Math.floor(Math.random()*4), s2=Math.floor(Math.random()*4); var res=duel[0]+' '+s1+' - '+s2+' '+duel[1]; if((choix==0&&s1>s2)||(choix==1&&s2>s1)){ pts+=500; updatePts(); document.getElementById('fifaRes').innerText=res+'  TU AS GAGNE +500 pts ! Prochain...'; } else if(s1==s2){ pts+=150; updatePts(); document.getElementById('fifaRes').innerText=res+'  NUL +150 pts. Prochain...'; } else { document.getElementById('fifaRes').innerText=res+'  Perdu. Prochain...'; } fifaIdx++; setTimeout(newFifa,2000); }
+function jouerFifa(choix, duel){
+  if(fifaBloque) return; fifaBloque=true;
+  var s1=Math.floor(Math.random()*4), s2=Math.floor(Math.random()*4);
+  var res=duel[0]+' '+s1+' - '+s2+' '+duel[1];
+  var btns=document.getElementById('fifaBtns').children;
+  var gagnant=-1; if(s1>s2) gagnant=0; if(s2>s1) gagnant=1;
+  for(var i=0;i<btns.length;i++){
+    var txt=btns[i].innerText;
+    if(gagnant!=-1 && i==gagnant){ btns[i].className='btn-bon'; btns[i].innerText='✅ '+txt; }
+    else if(gagnant!=-1 && i==choix && i!=gagnant){ btns[i].className='btn-mauvais'; btns[i].innerText='❌ '+txt; }
+    else if(gagnant==-1 && i==choix){ btns[i].className='btn-bon'; btns[i].innerText='🤝 '+txt+' - NUL'; }
+  }
+  if(gagnant!=-1 && choix==gagnant){ pts+=500; updatePts(); document.getElementById('fifaRes').innerText=res+'  TU AS GAGNE +500 pts ! Prochain...'; }
+  else if(gagnant==-1){ pts+=150; updatePts(); document.getElementById('fifaRes').innerText=res+'  MATCH NUL +150 pts. Prochain...'; }
+  else { document.getElementById('fifaRes').innerText=res+'  Perdu. La bonne equipe a ✅. Prochain...'; }
+  fifaIdx++; setTimeout(newFifa,2500);
+}
 
-// QUIZ 200
+// QUIZ 200 - AVEC ❌ / ✅
 var QUIZ=[];
 var baseQ=[
 ["Combien de joueurs sur le terrain par equipe ?","11","9","10","12",0],
@@ -137,7 +155,18 @@ QUIZ=QUIZ.slice(0,200);
 var quizOrder=[], quizIdx=0, quizScore=0, quizBloque=false;
 function resetQuiz(){ quizOrder=[]; for(var i=0;i<200;i++) quizOrder.push(i); shuffle(quizOrder); quizIdx=0; } resetQuiz();
 function nextQuiz(){ quizBloque=false; if(quizIdx>=200){ resetQuiz(); quizScore=0; } var q=QUIZ[quizOrder[quizIdx]]; document.getElementById('quizCount').innerText='Question '+(quizIdx+1)+' / 200 - Aleatoire - Score : '+quizScore; document.getElementById('quizQ').innerText=q.q; document.getElementById('quizRes').innerText=''; var box=document.getElementById('quizBtns'); box.innerHTML=''; q.o.forEach(function(opt,idx){ var bt=document.createElement('button'); bt.className='btn-y'; bt.innerText=opt; bt.onclick=function(){ repondQuiz(idx,q); }; box.appendChild(bt); }); }
-function repondQuiz(choix,q){ if(quizBloque) return; quizBloque=true; if(choix==q.a){ pts+=100; quizScore++; updatePts(); document.getElementById('quizRes').innerText='Bonne reponse ! +100 pts. Prochaine...'; } else { document.getElementById('quizRes').innerText='Mauvaise. Bonne : '+q.o[q.a]+'. Prochaine...'; } quizIdx++; setTimeout(nextQuiz,2000); }
+function repondQuiz(choix,q){
+  if(quizBloque) return; quizBloque=true;
+  var btns=document.getElementById('quizBtns').children;
+  for(var i=0;i<btns.length;i++){
+    var txt=btns[i].innerText;
+    if(i==q.a){ btns[i].className='btn-bon'; btns[i].innerText='✅ '+txt; }
+    else if(i==choix && choix!=q.a){ btns[i].className='btn-mauvais'; btns[i].innerText='❌ '+txt; }
+  }
+  if(choix==q.a){ pts+=100; quizScore++; updatePts(); document.getElementById('quizRes').innerText='Bonne reponse ! +100 pts. Prochaine...'; }
+  else { document.getElementById('quizRes').innerText='Mauvaise. La bonne a ✅. Prochaine...'; }
+  quizIdx++; setTimeout(nextQuiz,2500);
+}
 
 // AVION
 function decoller(){ if(playing) return; playing=true; mult=1; var plane=document.getElementById('avionPlane'); plane.style.left='5px'; plane.style.bottom='15px'; document.getElementById('avionRes').innerText='Decollage ! Il monte... Il traverse les montagnes...'; timer=setInterval(function(){ mult+=0.1; document.getElementById('mult').innerText=mult.toFixed(2); var x=Math.min(88,5+mult*11); var y=15+Math.sin(mult*0.6)*20+mult*11; if(y>155) y=155; plane.style.left=x+'%'; plane.style.bottom=y+'px'; if(mult>6){ document.getElementById('avionRes').innerText='Il a traverse les montagnes ! '+mult.toFixed(2)+'x - Encaisse !'; } if(Math.random()<0.022){ clearInterval(timer); playing=false; plane.style.bottom='5px'; document.getElementById('avionRes').innerText='CRASH a '+mult.toFixed(2)+'x ! Rejoue !'; } },200); }

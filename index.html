@@ -5,82 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NDAMBA ARENA</title>
 <style>
-body{margin:0;background:#0f1f0f;color:#fff;font-family:Arial;padding-bottom:160px}
+body{margin:0;background:#0f1f0f;color:#fff;font-family:Arial;padding-bottom:100px}
 .top{background:#1a2e1a;text-align:center;padding:20px}
 .top h1{color:#d4e157;margin:0;font-size:26px}
 .card{background:#2a3a20;margin:12px;padding:14px;border-radius:16px}
 .balance{background:#CDDC39;color:#222}
 .balance b{font-size:30px}
-.game{background:#FFEB3B;color:#222;margin:12px;padding:14px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
-button{border:0;border-radius:10px;padding:12px 14px;font-weight:bold;margin:4px 0}
-.btn-y{background:#FFEB3B}
+.game{background:#FFEB3B;color:#222;margin:12px;padding:14px;border-radius:16px}
+.game button{width:100%;margin-top:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:14px;font-weight:bold}
+.btn-y{background:#FFEB3B;border:2px solid #222}
 .btn-d{background:#111;color:#fff}
 .hidden{display:none}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:14px;z-index:99}
-.nav span{cursor:pointer}
-.spacer{height:80px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:16px 4px;z-index:99}
+.nav span{cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
-
 <div class="top"><h1>NDAMBA ARENA 🇨🇲</h1><p>Welcome back, Alex!</p></div>
-
 <div id="home">
 <div class="card balance">YOUR BALANCE<br><b><span id="pts">12450</span> pts</b><br>Gratuit - +320 pts aujourd'hui</div>
 <div class="card"><b>LEADERBOARD - Yaoundé</b><p>#8 You - 12450 pts</p></div>
 <h3 style="padding:0 14px">GAMES ON - GRATUIT</h3>
-<div class="game"><div><b>FIFA Duel</b><br>Win up to 1500 pts</div><button class="btn-y" onclick="go('fifa')">Play now</button></div>
-<div class="game"><div><b>Quiz Foot</b><br>Reward: 500 pts</div><button class="btn-d" onclick="go('quiz')">Start Quiz</button></div>
-<div class="game"><div><b>Avion Game</b><br>Crash Multiplier</div><button class="btn-d" onclick="go('avion')">Play</button></div>
+<div class="game"><b>FIFA Duel</b><br>Win up to 1500 pts<br><button class="btn-d" onclick="go('fifa')">Play now</button></div>
+<div class="game"><b>Quiz Foot</b><br>Reward: 500 pts<br><button class="btn-d" onclick="go('quiz')">Start Quiz</button></div>
+<div class="game"><b>Avion Game</b><br>Crash Multiplier<br><button class="btn-d" onclick="go('avion')">Play Avion</button></div>
 </div>
-
-<div id="fifa" class="card hidden"><h2>FIFA Duel</h2><p>Choisis ton équipe :</p><button class="btn-y" onclick="gagner()">Lions Indomptables</button> <button class="btn-y" onclick="gagner()">Coton Sport</button><p id="fifaRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
-
-<div id="quiz" class="card hidden"><h2>Quiz Foot</h2><p><b>Quelle équipe a gagné la CAN 2017 ?</b></p><button class="btn-y" onclick="bonne()">Cameroun</button> <button class="btn-y" onclick="mauvaise()">Ghana</button><p id="quizRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
-
-<div id="avion" class="card hidden"><h2>Avion Game</h2><p>Tu mises des POINTS, pas de l'argent.</p><div style="font-size:60px">✈️</div><h2><span id="mult">1.00</span>x</h2><button class="btn-y" onclick="decoller()">DECOLLAGE</button> <button class="btn-d" onclick="cashout()">CASHOUT</button><p id="avionRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
-
+<div id="fifa" class="card hidden"><h2>FIFA Duel</h2><p>Choisis ton équipe :</p><button class="btn-y" onclick="gagner()">Lions Indomptables</button><br><button class="btn-y" onclick="gagner()">Coton Sport</button><p id="fifaRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
+<div id="quiz" class="card hidden"><h2>Quiz Foot</h2><p><b>Quelle équipe a gagné la CAN 2017 ?</b></p><button class="btn-y" onclick="bonne()">Cameroun</button><br><button class="btn-y" onclick="mauvaise()">Ghana</button><p id="quizRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
+<div id="avion" class="card hidden"><h2>Avion Game</h2><p>Tu mises des POINTS, pas de l'argent.</p><div style="font-size:60px;text-align:center">✈️</div><h2 style="text-align:center"><span id="mult">1.00</span>x</h2><button class="btn-y" onclick="decoller()">DECOLLAGE</button><br><button class="btn-d" onclick="cashout()">CASHOUT</button><p id="avionRes"></p><button class="btn-d" onclick="go('home')">Retour</button></div>
 <div id="tournaments" class="card hidden"><h2>Tournaments</h2><p>Tournoi Yaoundé - Gratuit</p><p>1er Prix: 5000 pts</p><button class="btn-y" onclick="alert('Tu es inscrit !')">S'inscrire - Gratuit</button><br><br><button class="btn-d" onclick="go('home')">Retour</button></div>
-
 <div id="leaderboard" class="card hidden"><h2>Leaderboard - Yaoundé</h2><p>#1 Jean - 18500 pts</p><p>#2 Marie - 16200 pts</p><p>#8 You - 12450 pts</p><button class="btn-d" onclick="go('home')">Retour</button></div>
-
 <div id="profile" class="card hidden"><h2>Profile - Alex</h2><p>Balance: 12450 pts</p><p>Ville: Yaoundé</p><button class="btn-d" onclick="go('home')">Retour</button></div>
-
-<div class="spacer"></div>
 <div class="nav"><span onclick="go('home')">🏠 Home</span><span onclick="go('tournaments')">🏆 Tournaments</span><span onclick="go('leaderboard')">📊 Leaderboard</span><span onclick="go('profile')">👤 Profile</span></div>
-
 <script>
-var pts = 12450;
-var mult = 1;
-var playing = false;
-var timer = null;
-function go(id){
-  var pages = ['home','fifa','quiz','avion','tournaments','leaderboard','profile'];
-  for(var i=0;i<pages.length;i++){ document.getElementById(pages[i]).classList.add('hidden'); }
-  document.getElementById(id).classList.remove('hidden');
-  window.scrollTo(0,0);
-}
+var pts = 12450; var mult = 1; var playing = false; var timer = null;
+function go(id){ var pages = ['home','fifa','quiz','avion','tournaments','leaderboard','profile']; for(var i=0;i<pages.length;i++){ document.getElementById(pages[i]).classList.add('hidden'); } document.getElementById(id).classList.remove('hidden'); window.scrollTo(0,0); }
 function updatePts(){ document.getElementById('pts').innerText = pts; }
 function gagner(){ pts = pts + 500; updatePts(); document.getElementById('fifaRes').innerText = 'TU AS GAGNE +500 pts !'; }
 function bonne(){ pts = pts + 500; updatePts(); document.getElementById('quizRes').innerText = 'Bonne réponse ! +500 pts'; }
 function mauvaise(){ document.getElementById('quizRes').innerText = 'Mauvaise réponse, réessaie !'; }
-function decoller(){
-  if(playing) return;
-  playing = true; mult = 1;
-  document.getElementById('avionRes').innerText = 'Avion décolle... Encaisse vite !';
-  timer = setInterval(function(){
-    mult = mult + 0.1;
-    document.getElementById('mult').innerText = mult.toFixed(2);
-    if(Math.random() < 0.03){ clearInterval(timer); playing = false; document.getElementById('avionRes').innerText = 'CRASH ! Rejoue, c est gratuit !'; }
-  }, 200);
-}
-function cashout(){
-  if(!playing) return;
-  clearInterval(timer); playing = false;
-  var gain = Math.floor(100 * mult);
-  pts = pts + gain; updatePts();
-  document.getElementById('avionRes').innerText = 'CASHOUT ! Tu gagnes ' + gain + ' pts';
-}
+function decoller(){ if(playing) return; playing = true; mult = 1; document.getElementById('avionRes').innerText = 'Avion décolle... Encaisse vite !'; timer = setInterval(function(){ mult = mult + 0.1; document.getElementById('mult').innerText = mult.toFixed(2); if(Math.random() < 0.03){ clearInterval(timer); playing = false; document.getElementById('avionRes').innerText = 'CRASH ! Rejoue, c est gratuit !'; } }, 200); }
+function cashout(){ if(!playing) return; clearInterval(timer); playing = false; var gain = Math.floor(100 * mult); pts = pts + gain; updatePts(); document.getElementById('avionRes').innerText = 'CASHOUT ! Tu gagnes ' + gain + ' pts'; }
 </script>
 </body>
 </html>
